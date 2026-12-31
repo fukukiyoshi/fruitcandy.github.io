@@ -1,0 +1,45 @@
+#body-wrap.type-works #page-header.not-home-page { height:clamp(160px,23vh,270px) }
+#body-wrap.type-works #page-header #page-site-info { top:48% }
+body:has(.type-works) .candy-music-player { position:absolute; top:calc(clamp(160px,23vh,270px) - 60px); bottom:auto; right:12px }
+.folio .folio-strip button[aria-current] { border-color:var(--theme-color,#459bb4) }
+.type-works #content-inner { max-width:1190px; padding:24px 16px }
+.type-works #page { padding:0; overflow:hidden; width:100% }
+#article-container .folio { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,32%); line-height:1.55; color:var(--font-color) }
+.folio-stage { position:relative; background:rgba(136,146,160,.09); min-width:0 }
+.folio-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; cursor:zoom-in }
+.folio-track::-webkit-scrollbar,.folio-strip::-webkit-scrollbar { display:none }
+#article-container .folio img { display:block; margin:0; border-radius:0; max-width:none; user-select:none; transform:none; width:100%; object-fit:contain }
+#article-container .folio-track img { flex:0 0 100%; min-width:0; height:clamp(480px,69vh,780px); scroll-snap-align:center; scroll-snap-stop:always }
+.folio-panel { display:flex; flex-direction:column; justify-content:center; padding:clamp(22px,3vw,40px); min-width:0 }
+.folio-group,.folio-note,.folio-count { font-size:14px; color:var(--font-color); opacity:.8 }
+.folio-group { letter-spacing:.13em }
+.folio-title { font-size:clamp(23px,2.25vw,32px); font-weight:600; margin:9px 0 4px; line-height:1.35 }
+.folio-nav { display:flex; gap:10px; align-items:center; margin:24px 0 20px }
+.folio-count { margin-right:auto; font-variant-numeric:tabular-nums; letter-spacing:.12em }
+.folio button { color:inherit; background:var(--card-bg); border:1px solid #929aa060; border-radius:50%; cursor:pointer; font-size:23px; line-height:1; width:42px; height:42px; display:grid; place-items:center; padding:0 }
+.folio button:hover,.folio button:focus-visible { color:var(--theme-color); border-color:currentColor }
+.folio button:focus-visible,.folio-track:focus-visible { outline:2px solid var(--theme-color); outline-offset:-3px }
+.folio .folio-expand { position:absolute; right:14px; bottom:14px; box-shadow:0 2px 10px #0002 }
+.folio-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; position:relative }
+.folio-strip button { width:100%; height:auto; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1fr); aspect-ratio:1; border-radius:7px; overflow:hidden; border:2px solid transparent; opacity:.67 }
+.folio-strip button[aria-current],.folio-strip button:hover { opacity:1; border-color:var(--theme-color) }
+#article-container .folio-strip img { width:100%; height:100%; object-fit:cover; min-height:0 }
+.folio dialog { position:fixed; inset:0; margin:auto; padding:0; width:100vw; height:100dvh; max-width:none; max-height:none; border:0; background:#10131a; color:white }
+body:has(.folio dialog[open]) { overflow:hidden }
+#article-container .folio dialog img { height:100%; cursor:zoom-out; touch-action:pan-y pinch-zoom }
+.folio dialog button { position:absolute; background:#111a; border-color:#fff5; top:calc(50% - 21px); right:14px }
+.folio dialog button[data-step="-1"] { left:14px }
+.folio dialog .folio-close { top:16px; font-size:30px }
+@media(max-width:800px) {
+  .type-works #content-inner { padding:12px 8px }
+  #article-container .folio { display:block }
+  #article-container .folio-track img { height:min(100vw,55svh) }
+  .folio-panel { padding:16px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center }
+  .folio-title { font-size:20px; margin:3px 0 }
+  .folio-nav { display:grid; grid-template-columns:auto auto; gap:6px; margin:0 }
+  .folio-count { grid-column:span 2; margin:auto }
+  .folio-strip { grid-column:span 2; display:flex; overflow-x:auto; scrollbar-width:none }
+  .folio-strip button { flex:0 0 62px; height:62px }
+  .folio dialog button[data-step] { top:auto; bottom:18px }
+}
+
