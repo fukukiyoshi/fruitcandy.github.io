@@ -17,109 +17,124 @@
   }
   if (!works.length) return
   const gallery = document.createElement('section')
-  gallery.className = 'folio'
+  gallery.className = 'drift'
   gallery.setAttribute('aria-label', '作品画廊')
   gallery.innerHTML = `
-    <div class="folio-stage">
-      <div class="folio-track" tabindex="0" aria-label="左右滑动浏览作品"></div>
-      <button class="folio-expand" aria-label="放大查看">⛶</button>
+    <div class="drift-tools">
+      <button class="motion"></button>
+      <button class="overview"></button>
     </div>
-    <div class="folio-panel">
-      <div aria-live="polite" aria-atomic="true">
-        <div class="folio-group"></div>
-        <div class="folio-title"></div>
-        <div class="folio-note"></div>
+    <div class="drift-field"></div>
+    <dialog aria-labelledby="art-title" aria-describedby="art-note">
+      <div class="art-detail">
+        <img draggable="false" alt="">
+        <div class="art-info" aria-live="polite">
+          <div class="art-group"></div>
+          <div id="art-title"></div>
+          <div id="art-note"></div>
+          <div class="art-nav">
+            <span></span>
+            <button aria-label="上一张" data-step="-1">←</button>
+            <button aria-label="下一张" data-step="1">→</button>
+          </div>
+        </div>
+        <button class="art-close" aria-label="关闭" autofocus>×</button>
       </div>
-      <div class="folio-nav">
-        <span class="folio-count"></span>
-        <button aria-label="上一张" data-step="-1">←</button>
-        <button aria-label="下一张" data-step="1">→</button>
-      </div>
-      <div class="folio-strip" aria-label="选择作品"></div>
-    </div>
-    <dialog aria-label="作品大图">
-      <img alt="">
-      <button class="folio-close" aria-label="关闭大图">×</button>
-      <button aria-label="上一张" data-step="-1">←</button>
-      <button aria-label="下一张" data-step="1">→</button>
     </dialog>`
   const $ = selector => gallery.querySelector(selector)
-  const track = $('.folio-track')
-  const strip = $('.folio-strip')
-  const zoom = $('dialog')
-  const full = $('dialog img')
-  let current = -1
-  works.forEach(({ image }, i) => {
-    const thumb = document.createElement('button')
-    thumb.setAttribute('aria-label', image.alt)
-    thumb.append(image.cloneNode())
-    thumb.onclick = () => go(i)
-    strip.append(thumb)
-    image.draggable = false
-    track.append(image)
-  })
-  root.replaceChildren(gallery)
+  const field = $('.drift-field')
+  const dialog = $('dialog')
+  const large = $('dialog img')
+  const motion = $('.motion')
+  const overview = $('.overview')
   const number = n => String(n).padStart(2, '0')
-  function select(i) {
-    if (i === current || !works[i]) return
-    current = i
-    const item = works[i]
-    $('.folio-title').textContent = item.title
-    $('.folio-group').textContent = item.group
-    $('.folio-note').textContent = item.note
-    $('.folio-count').textContent = number(i + 1) + ' / ' + number(works.length)
-    for (const button of strip.children) button.removeAttribute('aria-current')
-    const thumb = strip.children[i]
-    thumb.setAttribute('aria-current', 'true')
-    strip.scrollLeft = thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2
-    if (zoom.open) showFull()
+  let current = 0
+  let tabbing = false
+  document.addEventListener('keydown', e => { tabbing = e.key === 'Tab' })
+  document.addEventListener('pointerdown', () => { tabbing = false })
+  function show(i) {
+    current = (i + works.length) % works.length
+    const item = works[current]
+    large.src = item.image.src
+    large.alt = item.image.alt
+    $('.art-group').textContent = item.group
+    $('#art-title').textContent = item.title
+    $('#art-note').textContent = item.note
+    $('.art-nav span').textContent = number(current + 1) + ' / ' + number(works.length)
+    if (!dialog.open) dialog.showModal()
   }
-  function go(i) {
-    select((i + works.length) % works.length)
-    track.scrollLeft = current * track.clientWidth
-  }
-  function showFull() {
-    full.src = works[current].image.src
-    full.alt = works[current].image.alt
-    if (!zoom.open) zoom.showModal()
-  }
-  track.onscroll = () => select(Math.round(track.scrollLeft / track.clientWidth))
-  $('.folio-expand').onclick = showFull
-  $('.folio-close').onclick = () => zoom.close()
-  gallery.querySelectorAll('[data-step]').forEach(btn => {
-    btn.onclick = () => go(current + Number(btn.dataset.step))
+  // Vertical centre, width, tilt and initial progress for both screen sizes.
+  const layout = [
+    [25, 16, -5, .83, 17, .76], [70, 14, 4, .71, 50, .57],
+    [30, 12, 5, .64, 81, .89], [76, 17, -4, .46, 16, .41],
+    [21, 14, -3, .45, 47, .22], [67, 13, 5, .24, 84, .55],
+    [29, 15, 3, .26, 18, .08], [75, 16, -5, .94, 52, .91],
+    [20, 12, -6, .07, 80, .20]
+  ]
+  works.forEach(({ image, title }, i) => {
+    const [y, size, tilt, progress, mobileY, mobileProgress] = layout[i % layout.length]
+    const card = document.createElement('button')
+    card.className = 'drift-card'
+    card.setAttribute('aria-label', '查看' + image.alt)
+    const duration = (i % 2 ? 61 : 72) + i * .14
+    card.style.cssText = `--y:${y}%;--mobile-y:${mobileY}%;--size:${size};--tilt:${tilt}deg;
+      --duration:${duration}s;--delay:${-progress * duration}s;
+      --phone-speed:${37 + (i % 3) * 3.4 + i * .044}s;--phone-delay:${-mobileProgress * (37 + (i % 3) * 3.4 + i * .044)}s`
+    const paper = document.createElement('span')
+    const caption = document.createElement('span')
+    caption.textContent = title
+    image.draggable = false
+    paper.append(image, caption)
+    card.append(paper)
+    card.onclick = () => show(i)
+    card.onfocus = () => {
+      if (!tabbing || !card.matches(':focus-visible') || gallery.classList.contains('grid')) return
+      const rect = card.getBoundingClientRect()
+      if (rect.left < 0 || rect.right > innerWidth) setGrid(true)
+      else card.classList.add('key-focus')
+    }
+    card.onblur = () => card.classList.remove('key-focus')
+    field.append(card)
   })
-  document.addEventListener('keydown', e => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, [contenteditable]')) return
+  function setGrid(enabled) {
+    gallery.classList.toggle('grid', enabled)
+    overview.textContent = enabled ? '漂浮画廊' : '全部作品'
+    motion.hidden = enabled
+  }
+  function pause(enabled) {
+    gallery.classList.toggle('paused', enabled)
+    motion.textContent = enabled ? '▷ 继续漂移' : 'Ⅱ 暂停漂移'
+  }
+  pause(false)
+  setGrid(matchMedia('(prefers-reduced-motion: reduce)').matches)
+  motion.onclick = () => pause(!gallery.classList.contains('paused'))
+  overview.onclick = () => setGrid(!gallery.classList.contains('grid'))
+  $('.art-close').onclick = () => dialog.close()
+  dialog.onclick = e => { if (e.target === dialog) dialog.close() }
+  dialog.querySelectorAll('[data-step]').forEach(button => {
+    button.onclick = () => show(current + Number(button.dataset.step))
+  })
+  dialog.onkeydown = e => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault()
-      go(current + (e.key === 'ArrowLeft' ? -1 : 1))
-    }
-    if (e.key === 'Enter' && e.target === track) showFull()
-  })
-  // Touch uses native snapping in the main view. Mouse dragging and the dialog use a distance threshold.
-  for (const surface of [track, full]) {
-    let start
-    surface.onpointerdown = e => {
-      if (!e.isPrimary || e.button !== 0 || (surface === track && e.pointerType !== 'mouse')) return
-      start = e.clientX
-      surface.setPointerCapture(e.pointerId)
-    }
-    surface.onpointercancel = () => { start = undefined }
-    surface.onpointerup = e => {
-      if (start === undefined) return
-      const distance = e.clientX - start
-      start = undefined
-      if (Math.abs(distance) > 36) go(current + Math.sign(-distance))
-      else if (surface === track) showFull()
-      else zoom.close()
+      show(current + (e.key === 'ArrowLeft' ? -1 : 1))
     }
   }
-  full.draggable = false
-  track.addEventListener('click', e => {
-    if (e.pointerType === 'touch' || e.pointerType === 'pen') showFull()
-  })
+  let start
+  large.onpointerdown = e => {
+    if (!e.isPrimary) return
+    start = e.clientX
+    large.setPointerCapture(e.pointerId)
+  }
+  large.onpointercancel = () => { start = undefined }
+  large.onpointerup = e => {
+    if (start === undefined) return
+    const dx = start - e.clientX
+    if (Math.abs(dx) > 42) show(current + Math.sign(dx))
+    start = undefined
+  }
+  root.replaceChildren(gallery)
   const initial = works.findIndex(w => '#' + encodeURIComponent(w.id) === location.hash)
-  go(Math.max(0, initial))
-  new ResizeObserver(() => go(current)).observe(track)
+  if (initial !== -1) show(initial)
 })()
+
