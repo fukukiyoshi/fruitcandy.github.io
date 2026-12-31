@@ -797,3 +797,8 @@
     justify-content: flex-end;
   }
 }
+
+/* Keep quote covers readable on hover. */
+#recent-posts .recent-post-item:hover .post_cover img.post-bg[src*="/img/covers/"] {
+  transform: none;
+}
